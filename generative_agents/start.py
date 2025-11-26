@@ -86,7 +86,7 @@ class SimulateServer:
                 "path": [],
             }
         self.think_interval = max(
-            a.think_config["interval"] for a in self.game.agents.values()
+            agent.think_config["interval"] for agent in self.game.agents.values()
         )
         self.start_step = start_step
 
