@@ -22,7 +22,29 @@ personas = [
 
 
 class SimulateServer:
-    def __init__(self, name, static_root, checkpoints_folder, config, start_step=0, verbose="info", log_file=""):
+    def __init__(
+        self,
+        name: str,
+        static_root: str,
+        checkpoints_folder: str,
+        config: dict,
+        start_step: int = 0,
+        verbose: str = "info",
+        log_file: str = "",
+    ):
+        """
+        初始化模拟器
+
+        参数说明：
+            name (str): 模拟器名称(result/checkpoints和result/compressed唯一)
+            static_root (str): 静态资源根目录路径。
+            checkpoints_folder (str): 检查点（断点续跑）保存目录，用于持久化对话历史和状态
+            config (dict): 配置字
+                - 'agents' (dict): 智能体，key是智能体名字
+            start_step (int): 真起始步数（用于从指定时间点恢复）
+            verbose (str): 日志级别
+            log_file (str): 若指定，则将日志写入该文件；否则输出到控制台
+        """
         self.name = name
         self.static_root = static_root
         self.checkpoints_folder = checkpoints_folder
