@@ -1,5 +1,5 @@
 """generative_agents.agent"""
-
+from __future__ import annotations
 import os
 import math
 import random
@@ -113,7 +113,7 @@ class Agent:
         self.logger.debug(utils.block_msg(title, msg))
         return output
 
-    def think(self, status, agents):
+    def think(self, status, agents:dict[str,Agent]):
         events = self.move(status["coord"], status.get("path"))
         plan, _ = self.make_schedule()
 
@@ -135,6 +135,8 @@ class Agent:
                 duration=plan["duration"],
                 start=utils.get_timer().daily_time(plan["start"]),
             )
+            
+        # 根据是否清醒，决定行为    
         if self.is_awake():
             self.percept()
             self.make_plan(agents)
@@ -152,7 +154,7 @@ class Agent:
             emojis[":".join(eve.address)] = {"emoji": eve.emoji, "coord": coord}
         self.plan = {
             "name": self.name,
-            "path": self.find_path(agents),
+            "path": self.find_path(agents), # 计算到目标位置
             "emojis": emojis,
         }
         return self.plan
@@ -646,6 +648,9 @@ class Agent:
         expire=None,
         filling=None,
     ):
+        """"
+        将一个event写入智能体的associate中
+        """
         if event.fit(None, "is", "idle"):
             poignancy = 1
         elif event.fit(None, "此时", "空闲"):

@@ -28,9 +28,7 @@ class Game:
         if not os.path.isdir(storage_root):
             os.makedirs(storage_root)
         for name, agent in config["agents"].items():
-            agent_config = utils.update_dict(
-                copy.deepcopy(agent_base), self.load_static(agent["config_path"])
-            )
+            agent_config = utils.update_dict(copy.deepcopy(agent_base), self.load_static(agent["config_path"]))
             agent_config = utils.update_dict(agent_config, agent)
 
             agent_config["storage_root"] = os.path.join(storage_root, name)
@@ -39,33 +37,26 @@ class Game:
     def get_agent(self, name):
         return self.agents[name]
 
-    def agent_think(self, name, status):
-        agent = self.get_agent(name)
+    def agent_think(self, name: str, status: dict):
+        agent: Agent = self.get_agent(name)
         plan = agent.think(status, self.agents)
         info = {
             "currently": agent.scratch.currently,
             "associate": agent.associate.abstract(),
             "concepts": {c.node_id: c.abstract() for c in agent.concepts},
-            "chats": [
-                {"name": "self" if n == agent.name else n, "chat": c}
-                for n, c in agent.chats
-            ],
+            "chats": [{"name": "self" if n == agent.name else n, "chat": c} for n, c in agent.chats],
             "action": agent.action.abstract(),
             "schedule": agent.schedule.abstract(),
             "address": agent.get_tile().get_address(as_list=False),
         }
-        if (
-            utils.get_timer().daily_duration() - agent.last_record
-        ) > self.record_iterval:
+        if (utils.get_timer().daily_duration() - agent.last_record) > self.record_iterval:
             info["record"] = True
             agent.last_record = utils.get_timer().daily_duration()
         else:
             info["record"] = False
         if agent.llm_available():
             info["llm"] = agent._llm.get_summary()
-        title = "{}.summary @ {}".format(
-            name, utils.get_timer().get_date("%Y%m%d-%H:%M:%S")
-        )
+        title = "{}.summary @ {}".format(name, utils.get_timer().get_date("%Y%m%d-%H:%M:%S"))
         self.logger.info("\n{}\n{}\n".format(utils.split_line(title), agent))
         return {"plan": plan, "info": info}
 

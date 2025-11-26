@@ -98,9 +98,13 @@ class SimulateServer:
             for name, status in self.agent_status.items():
                 plan = self.game.agent_think(name, status)["plan"]
                 agent = self.game.get_agent(name)
+                
+                # 更新配置中的智能体信息
                 if name not in self.config["agents"]:
                     self.config["agents"][name] = {}
                 self.config["agents"][name].update(agent.to_dict())
+                
+                # 更新坐标
                 if plan.get("path"):
                     status["coord"], status["path"] = plan["path"][-1], []
                 self.config["agents"][name].update(
